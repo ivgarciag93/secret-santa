@@ -17,7 +17,7 @@ Patrón repository para el acceso a datos con PanacheRepository.
 Se creará el sorteo via API Rest.
 
 Al crear un nuevo sorteo del amigo invisible se pasará la información del sorteo, la información de los participantes y las excepciones, por id de participante. Como por ejemplo:
-```javascript
+```json
 {
     "raffle": {
         "name": "Amigo invisible familia García",
