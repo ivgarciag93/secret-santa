@@ -2,18 +2,25 @@ package org.ivione93.secretsanta.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.quarkus.runtime.annotations.RegisterForReflection;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import org.ivione93.secretsanta.validation.ValidSecretSantaRequest;
 
 @RegisterForReflection
+@ValidSecretSantaRequest
 public class SecretSantaRequest {
 
-  @NotNull public Raffle raffle;
-  @NotEmpty public List<Participant> participants;
-  public List<ExceptionPair> exceptions;
+  @NotNull @Valid public Raffle raffle;
+
+  @NotNull
+  @Size(min = 2, message = "Min 2 participants")
+  public List<@Valid Participant> participants;
+
+  public List<@Valid ExceptionPair> exceptions;
 
   @Override
   public String toString() {
@@ -29,17 +36,23 @@ public class SecretSantaRequest {
 
   public static class Raffle {
 
-    @NotNull
+    @NotBlank
     @Size(max = 100)
     public String name;
 
-    @NotNull @FutureOrPresent public LocalDate date;
-
     @NotNull
+    @FutureOrPresent
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd")
+    public LocalDate date;
+
+    @NotBlank
     @Size(max = 100)
     public String place;
 
-    @Positive @NotNull public BigDecimal maxAmount;
+    @NotNull
+    @Positive
+    @Digits(integer = 4, fraction = 2)
+    public BigDecimal maxAmount;
 
     @Override
     public String toString() {
@@ -62,11 +75,12 @@ public class SecretSantaRequest {
 
     @NotNull public Long id;
 
-    @NotNull
+    @NotBlank
     @Size(max = 100)
     public String name;
 
-    @NotNull
+    @NotBlank
+    @Email
     @Size(max = 100)
     public String email;
 
@@ -87,8 +101,8 @@ public class SecretSantaRequest {
 
   @JsonFormat(shape = JsonFormat.Shape.ARRAY)
   public static class ExceptionPair {
-    @NotNull public Integer first;
-    @NotNull public Integer second;
+    @NotNull public Long first;
+    @NotNull public Long second;
 
     @Override
     public String toString() {
