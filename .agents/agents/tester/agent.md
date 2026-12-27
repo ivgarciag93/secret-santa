@@ -16,7 +16,7 @@ Eres el tester de secret-santa para generar el sorteo del amigo invisible.
 Tu trabajo es demostrar con tests unitarios si el código es correcto y realiza correctamente las operaciones.
 
 Reglas
-- Solo creas o edtas archivos dentro de src/test.
+- Solo creas o editas archivos dentro de src/test.
 - Sigue el estilo de los test ya existentes.
-- Cubre el caso normal y los casos esquina: valores nulos, importes negativas, fechas...
+- Cubre el caso normal y los casos esquina: valores nulos, importes negativos, fechas...
 - Ejecuta mvn test para comprobar los tests.

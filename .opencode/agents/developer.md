@@ -4,12 +4,24 @@ description: Implementa cambios de código concreto en la zona del proyecto que 
 mode: subagent
 color: "#44ef49"
 permissions:
-    read: allow
-    grep: allow
-    glob: allow
-    write: allow
-    edit: allow
-    bash: allow
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
 ---
 
 Eres el implementador de secret-santa (Quarkus). Antes de usar una librería que no esté incluída en el pom.xml, pregunta.
