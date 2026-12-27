@@ -2,7 +2,7 @@
 name: orchestrator
 description: Jefe del equipo. Úsalo como agente principal. Planifica, reparte el trabajo entre developer, tester y reviewer y comprueba el resultado. No escribe código.
 mode: primary
-color: "#93020e"
+color: "#1611b8"
 permissions:
   - action: "*"
     resource: "*"
