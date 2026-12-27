@@ -12,7 +12,8 @@ Se usa Flyway. Los datos se guardan en base de datos Postgres. Quiero guardar:
 - Relación sorteo-participantes
 - Excepciones: persona 1 no regala a persona 2
 - Histórico de sorteos
-Patrón repository para el acceso a datos con PanacheRepository.
+
+Patrón Repository para el acceso a datos con PanacheRepository.
 
 Se creará el sorteo via API Rest.
 
