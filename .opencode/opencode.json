@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "postgres-docker": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-postgres", "postgresql://secret-santa:secret-santa@localhost:5432/secret-santa"]
+      }
+    }
+  }
+}

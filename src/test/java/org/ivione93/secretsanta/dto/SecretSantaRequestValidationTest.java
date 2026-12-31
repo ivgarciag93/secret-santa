@@ -6,6 +6,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -116,6 +117,44 @@ class SecretSantaRequestValidationTest {
     SecretSantaRequest request = validRequest();
     request.exceptions = List.of(pair(1L, 99L));
     assertMessages(request, "exception [1, 99] references a participant that does not exist");
+  }
+
+  @Test
+  void rejectsNullParticipantElement() {
+    SecretSantaRequest request = validRequest();
+    request.participants = Arrays.asList(null, participant(4L, "Javi", "javi@email.es"));
+    request.exceptions = List.of();
+    assertPaths(request, "participants[0]");
+  }
+
+  @Test
+  void rejectsNullParticipantElementAtSecondPosition() {
+    SecretSantaRequest request = validRequest();
+    request.participants = Arrays.asList(participant(1L, "Iván", "ivan@email.es"), null);
+    request.exceptions = List.of();
+    assertPaths(request, "participants[1]");
+  }
+
+  @Test
+  void rejectsNullParticipantElementAccumulatingWithMinParticipantsViolation() {
+    SecretSantaRequest request = validRequest();
+    request.participants = Arrays.asList((Participant) null);
+    request.exceptions = List.of();
+    assertPaths(request, "participants[0]", "participants");
+  }
+
+  @Test
+  void rejectsNullExceptionElement() {
+    SecretSantaRequest request = validRequest();
+    request.exceptions = Arrays.asList(null, pair(1L, 2L));
+    assertPaths(request, "exceptions[0]");
+  }
+
+  @Test
+  void rejectsNullExceptionElementAtSecondPosition() {
+    SecretSantaRequest request = validRequest();
+    request.exceptions = Arrays.asList(pair(1L, 2L), null);
+    assertPaths(request, "exceptions[1]");
   }
 
   private static void assertPaths(SecretSantaRequest request, String... expectedPaths) {

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "postgres-docker": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://secret-santa:secret-santa@localhost:5432/secret-santa"
+      ]
+    }
+  }
+}

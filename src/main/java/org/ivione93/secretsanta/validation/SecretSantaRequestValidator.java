@@ -19,8 +19,42 @@ public class SecretSantaRequestValidator
       return true;
     }
     context.disableDefaultConstraintViolation();
-    boolean valid = checkDuplicatedParticipantIds(request, context);
+    boolean valid = checkNullElements(request, context);
+    valid &= checkDuplicatedParticipantIds(request, context);
     return checkExceptions(request, context) && valid;
+  }
+
+  private boolean checkNullElements(
+      SecretSantaRequest request, ConstraintValidatorContext context) {
+    boolean valid = true;
+    if (request.participants != null) {
+      for (int i = 0; i < request.participants.size(); i++) {
+        if (request.participants.get(i) == null) {
+          addIndexedViolation(context, "participants", i);
+          valid = false;
+        }
+      }
+    }
+    if (request.exceptions != null) {
+      for (int i = 0; i < request.exceptions.size(); i++) {
+        if (request.exceptions.get(i) == null) {
+          addIndexedViolation(context, "exceptions", i);
+          valid = false;
+        }
+      }
+    }
+    return valid;
+  }
+
+  private static void addIndexedViolation(
+      ConstraintValidatorContext context, String property, int index) {
+    context
+        .buildConstraintViolationWithTemplate("{jakarta.validation.constraints.NotNull.message}")
+        .addPropertyNode(property)
+        .addBeanNode()
+        .inIterable()
+        .atIndex(index)
+        .addConstraintViolation();
   }
 
   private boolean checkDuplicatedParticipantIds(

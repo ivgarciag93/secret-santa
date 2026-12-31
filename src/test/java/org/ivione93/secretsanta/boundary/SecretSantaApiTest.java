@@ -2,12 +2,15 @@ package org.ivione93.secretsanta.boundary;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +24,7 @@ class SecretSantaApiTest {
 
   @Test
   void acceptsValidRequest() {
-    post(validBody()).then().statusCode(202);
+    post(validBody()).then().statusCode(200);
   }
 
   @Test
@@ -112,6 +115,75 @@ class SecretSantaApiTest {
         .body(containsString("exception [1, 99] references a participant that does not exist"));
   }
 
+  @Test
+  void rejectsNullParticipantElement() {
+    Map<String, Object> body = validBody();
+    body.put("participants", Arrays.asList(null, participant(2L, "Lourdes", "lourdes@email.es")));
+    body.put("exceptions", List.of());
+    post(body)
+        .then()
+        .statusCode(400)
+        .body(containsString("\"field\":\"create.request.participants[0]\""));
+  }
+
+  @Test
+  void rejectsNullParticipantElementAtSecondPosition() {
+    Map<String, Object> body = validBody();
+    body.put("participants", Arrays.asList(participant(1L, "Iván", "ivan@email.es"), null));
+    body.put("exceptions", List.of());
+    post(body)
+        .then()
+        .statusCode(400)
+        .body(containsString("\"field\":\"create.request.participants[1]\""));
+  }
+
+  @Test
+  void rejectsNullParticipantElementAccumulatingWithMinParticipantsViolation() {
+    Map<String, Object> body = validBody();
+    body.put("participants", Collections.singletonList(null));
+    body.put("exceptions", List.of());
+    post(body)
+        .then()
+        .statusCode(400)
+        .body(containsString("\"field\":\"create.request.participants[0]\""))
+        .body(containsString("\"field\":\"create.request.participants\""));
+  }
+
+  @Test
+  void rejectsNullExceptionElement() {
+    Map<String, Object> body = validBody();
+    body.put("exceptions", Arrays.asList(null, List.of(1L, 2L)));
+    post(body)
+        .then()
+        .statusCode(400)
+        .body(containsString("\"field\":\"create.request.exceptions[0]\""));
+  }
+
+  @Test
+  void rejectsNullExceptionElementAtSecondPosition() {
+    Map<String, Object> body = validBody();
+    body.put("exceptions", Arrays.asList(List.of(1L, 2L), null));
+    post(body)
+        .then()
+        .statusCode(400)
+        .body(containsString("\"field\":\"create.request.exceptions[1]\""));
+  }
+
+  @Test
+  void rejectsImpossibleDraw() {
+    Map<String, Object> body = validBody();
+    body.put(
+        "participants",
+        List.of(
+            participant(1L, "Iván", "ivan@email.es"),
+            participant(2L, "Lourdes", "lourdes@email.es")));
+    body.put("exceptions", List.of(List.of(1L, 2L), List.of(2L, 1L)));
+    post(body)
+        .then()
+        .statusCode(500)
+        .body(containsString("no valid assignment can be made with the given exceptions"));
+  }
+
   private static Response post(Map<String, Object> body) {
     return given().contentType(ContentType.JSON).body(body).when().post(ENDPOINT);
   }
@@ -130,8 +202,10 @@ class SecretSantaApiTest {
         List.of(
             participant(1L, "Iván", "ivan@email.es"),
             participant(2L, "Lourdes", "lourdes@email.es"),
-            participant(3L, "Mario", "mario@email.es")));
-    body.put("exceptions", List.of(List.of(1L, 2L), List.of(2L, 1L)));
+            participant(3L, "Mario", "mario@email.es"),
+            participant(4L, "Javi", "javi@email.es")));
+    body.put(
+        "exceptions", List.of(List.of(1L, 2L), List.of(2L, 1L), List.of(3L, 4L), List.of(4L, 3L)));
     return body;
   }
 
